@@ -20,9 +20,15 @@ def gstreamer_pipeline(sensor_id=0, capture_width=1280, capture_height=720, disp
     )
 
 
+# ImageNet statistics, as in A.Normalize of the training and validation transforms
+MEAN = torch.tensor([0.485, 0.456, 0.406]).view(3, 1, 1)
+STD = torch.tensor([0.229, 0.224, 0.225]).view(3, 1, 1)
+
+
 def preprocess(frame_rgb, device):
-    """HxWx3 uint8 RGB frame -> 1x3xHxW float tensor."""
+    """HxWx3 uint8 RGB frame -> normalised 1x3xHxW float tensor."""
     input_tensor = torch.from_numpy(frame_rgb).permute(2, 0, 1).float() / 255.0
+    input_tensor = (input_tensor - MEAN) / STD
     return input_tensor.unsqueeze(0).to(device)
 
 

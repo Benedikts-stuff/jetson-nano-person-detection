@@ -1,6 +1,7 @@
 import torch
 import torch.nn as nn
 import torch.ao.nn.quantized.functional as F_q
+from Networks.yolo_head import ANCHORS, decode_yolo
 
 
 class QConv2dLeakyReLU(nn.Module):
@@ -48,9 +49,7 @@ class QTinyYoloV2(nn.Module):
 
         self.pad = nn.ReflectionPad2d((0, 1, 0, 1))
 
-        self.register_buffer('anchors', torch.tensor([
-            [1.08, 1.19], [3.42, 4.41], [6.63, 11.38], [9.42, 5.11], [16.62, 10.52]
-        ]))
+        self.register_buffer('anchors', torch.tensor(ANCHORS))
         
         #channels from densify_yolo_state_dict
         self.qconv1 = QConv2dLeakyReLU(3,           channels[0], 3, 1, 1,)
@@ -91,24 +90,6 @@ class QTinyYoloV2(nn.Module):
         x = torch.dequantize(x)
 
         if yolo:
-            nB, _, nH, nW = x.shape
-
-            x = x.view(nB, self.anchors.shape[0], -1, nH, nW).permute(0, 1, 3, 4, 2)
-
-            anchors = self.anchors.to(dtype=x.dtype, device=x.device)
-            range_y, range_x, = torch.meshgrid(
-                torch.arange(nH, dtype=x.dtype, device=x.device),
-                torch.arange(nW, dtype=x.dtype, device=x.device), 
-                indexing="ij"
-            )
-            anchor_x, anchor_y = anchors[:, 0], anchors[:, 1]
-
-            x = torch.cat([
-                (x[:, :, :, :, 0:1].sigmoid() + range_x[None, None, :, :, None]) / nW,  # x center
-                (x[:, :, :, :, 1:2].sigmoid() + range_y[None, None, :, :, None]) / nH,  # y center
-                (x[:, :, :, :, 2:3].exp() * anchor_x[None, :, None, None, None]) / nW,  # Width
-                (x[:, :, :, :, 3:4].exp() * anchor_y[None, :, None, None, None]) / nH,  # Height
-                x[:, :, :, :, 4:5].sigmoid(),  # confidence
-                x[:, :, :, :, 5:].softmax(-1), ], -1)
+            x = decode_yolo(x, self.anchors)
 
         return x

@@ -4,7 +4,6 @@ import time
 import numpy as np
 import os
 import gc  
-import onnxruntime as ort
 from Util.dataloader import VOCDataLoaderPerson
 from Networks.tinyyolov2_pruned_person_only import TinyYoloV2FusedDynamic
 from Networks.tinyyolov2_quantized_fused import QTinyYoloV2
@@ -67,6 +66,7 @@ def benchmark_jetson_nano():
             latencies = []
 
             if m_type == 'onnx':
+                import onnxruntime as ort
                 provider = ['CUDAExecutionProvider'] if dev_goal == 'cuda' else ['CPUExecutionProvider']
                 session = ort.InferenceSession(path, providers=provider)
                 input_name = session.get_inputs()[0].name

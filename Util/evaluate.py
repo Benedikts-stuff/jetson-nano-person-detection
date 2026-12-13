@@ -1,16 +1,15 @@
 import time 
 import torch
 import os
-from torchinfo import summary
 from Util.ap import precision_recall_levels, ap
 from Util.yolo import nms, filter_boxes
 import tqdm
-from Util.dataloader import VOCDataLoader
-from Util.dataloader import VOCDataLoaderPerson
 import pandas as pd
 
-def run_comparison_benchmark(models, device, num_samples=500):
-    loader = VOCDataLoader(train=False, batch_size=1)
+def run_comparison_benchmark(models, device, num_samples=500, loader=None):
+    if loader is None:
+        from Util.dataloader import VOCDataLoader
+        loader = VOCDataLoader(train=False, batch_size=1)
     stats = {name: [] for name in models.keys()}
     
     print(f"Start Time Benchmark for {num_samples} Images")
@@ -28,8 +27,10 @@ def run_comparison_benchmark(models, device, num_samples=500):
 
     return stats
 
-def run_comparison_benchmark_person(models, device, num_samples=500):
-    loader = VOCDataLoaderPerson(train=False, batch_size=1)
+def run_comparison_benchmark_person(models, device, num_samples=500, loader=None):
+    if loader is None:
+        from Util.dataloader import VOCDataLoaderPerson
+        loader = VOCDataLoaderPerson(train=False, batch_size=1)
     stats = {name: [] for name in models.keys()}
     
     print(f"Start Time Benchmark for {num_samples} Images")
@@ -126,6 +127,7 @@ def run_pareto_analysis(study_results, baseline_ap):
 
 
 def get_model_complexity(model, input_res=320):
+    from torchinfo import summary
     stats = summary(model, input_size=(1, 3, input_res, input_res), verbose=0)
     macs = stats.total_mult_adds
     flops = 2 * macs

@@ -12,7 +12,9 @@ from Networks.tinyyolov2_default import TinyYoloV2
 from Util.checkpoints import channels_of, load_int8_state_dict, state_dict_of
 
 def get_model_parameters(model):
-    return sum(p.numel() for p in model.parameters() if p.requires_grad)
+    # INT8 models hold their weights (and quantization scales) as frozen parameters,
+    # so counting only trainable ones would report 0 for them
+    return sum(p.numel() for p in model.parameters())
 
 def get_file_size_mb(path):
     return os.path.getsize(path) / (1024 * 1024)

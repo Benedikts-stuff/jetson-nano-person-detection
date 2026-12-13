@@ -19,6 +19,10 @@ from Training.pruning import l1_structured_pruning_yolo, densify_yolo_state_dict
 
 select_quantized_engine('fbgemm')
 
+# person AP of the 20-class VOC model, the reference line in the ablation plots
+# (0.6056 on the full validation split, Logs/final_evaluation_report.csv)
+BASELINE_AP = 0.6
+
 
 def cleanup(*args):
     for model in args:
@@ -126,9 +130,8 @@ def run_ablation_study(fused_sd, device, criterion, lr_mode, lr_threshold, use_a
             print("Skipping to next scenario...")
             continue
 
-    baseline_val = 0.6
-    pareto_results = run_pareto_analysis(results, baseline_ap=baseline_val)
-    plot_pareto_frontier(pareto_results, baseline_ap=baseline_val)    
+    pareto_results = run_pareto_analysis(results, baseline_ap=BASELINE_AP)
+    plot_pareto_frontier(pareto_results, baseline_ap=BASELINE_AP)
 
     return results
 
@@ -270,7 +273,7 @@ if __name__ == "__main__":
         df.to_csv(csv_path, index=False)
         print(f"History for {name} saved to {csv_path}")
 
-    plot_ablation_comparison(study_results)
+    plot_ablation_comparison(study_results, baseline_ap=BASELINE_AP)
 
     best_overall_ap = -1.0
     best_scenario_name = ""

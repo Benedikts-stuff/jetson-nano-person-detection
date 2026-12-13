@@ -79,13 +79,13 @@ def plot_person_only_training_history(history):
     plt.show()
 
 
-def plot_ablation_comparison(results):
+def plot_ablation_comparison(results, baseline_ap=0.6):
     plt.figure(figsize=(12, 7))
     
     for name, df in results.items():
         plt.plot(df['epoch'], df['ap'], label=f"{name} (Best: {df['ap'].max():.4f})", linewidth=2)
     
-    plt.axhline(y=0.67, color='red', linestyle='--', label='Baseline Multi-Class (0.67)')
+    plt.axhline(y=baseline_ap, color='red', linestyle='--', label=f'Baseline Multi-Class ({baseline_ap:.2f})')
     plt.title('Ablation Study: Tuning Depth vs. Average Precision')
     plt.xlabel('Epoch')
     plt.ylabel('Average Precision (AP)')
@@ -97,7 +97,7 @@ def plot_ablation_comparison(results):
 
 
 
-def plot_pareto_frontier(pareto_df, baseline_ap=0.67):
+def plot_pareto_frontier(pareto_df, baseline_ap=0.6):
     plt.figure(figsize=(12, 7))
     
     plt.axhline(y=baseline_ap, color='gray', linestyle='--', linewidth=1.5, label=f'Baseline AP ({baseline_ap:.2f})')

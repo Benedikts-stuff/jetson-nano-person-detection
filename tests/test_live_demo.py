@@ -21,5 +21,19 @@ class PreprocessTest(unittest.TestCase):
             np.testing.assert_allclose(x[0, c].numpy(), expected, rtol=1e-5, atol=1e-5)
 
 
+class LoadModelTest(unittest.TestCase):
+    def test_loads_pruned_and_full_width_checkpoints(self):
+        import os
+        import tempfile
+        from Networks.tinyyolov2_pruned_person_only import TinyYoloV2FusedDynamic
+        cfg = [4, 4, 8, 8, 8, 8, 8, 8]
+        with tempfile.TemporaryDirectory() as tmp:
+            pruned, full = os.path.join(tmp, "pruned.pt"), os.path.join(tmp, "full.pt")
+            torch.save({'sd': TinyYoloV2FusedDynamic(1, cfg).state_dict(), 'cfg': cfg}, pruned)
+            torch.save(TinyYoloV2FusedDynamic(1).state_dict(), full)
+            self.assertEqual(live_demo.load_model(pruned, "cpu").channels, cfg)
+            self.assertEqual(live_demo.load_model(full, "cpu").channels, [16, 32, 64, 128, 256, 512, 1024, 1024])
+
+
 if __name__ == "__main__":
     unittest.main()

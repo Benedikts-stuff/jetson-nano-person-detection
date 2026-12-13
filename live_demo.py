@@ -3,6 +3,7 @@ import time
 import os
 import torch
 from Networks.tinyyolov2_pruned_person_only import TinyYoloV2FusedDynamic
+from Util.checkpoints import channels_of, state_dict_of
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -35,8 +36,8 @@ def preprocess(frame_rgb, device):
 
 def load_model(model_path, device):
     checkpoint = torch.load(model_path, map_location=device)
-    model = TinyYoloV2FusedDynamic(num_classes=1, channels=checkpoint['cfg']).to(device)
-    model.load_state_dict(checkpoint['sd'])
+    model = TinyYoloV2FusedDynamic(num_classes=1, channels=channels_of(checkpoint)).to(device)
+    model.load_state_dict(state_dict_of(checkpoint))
     model.eval()
     return model
 
@@ -95,7 +96,7 @@ def main(model_path, res=224, threshold=0.3):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description="Live person detection from the Jetson Nano CSI camera.")
     p.add_argument("--checkpoint", default=os.path.join(SCRIPT_DIR, "StateDicts", "pruned_checkpoint_30pct.pt"),
-                   help="pruned checkpoint ({'sd', 'cfg'} format)")
+                   help="person-only checkpoint: pruned ({'sd', 'cfg'}) or full-width state dict")
     p.add_argument("--res", type=int, default=224, help="square input resolution fed to the model")
     p.add_argument("--threshold", type=float, default=0.3, help="objectness threshold for drawing a box")
     a = p.parse_args()

@@ -17,7 +17,6 @@ def benchmark_jetson_nano():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Benchmarking started on: {device}")
 
-    pretrained_sd = "voc_pretrained.pt"
     model_files = [
         "voc_pretrained.pt",
         "voc_fused.pt",

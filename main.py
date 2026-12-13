@@ -7,17 +7,15 @@ import random
 import numpy as np
 from Training.fusing_weights import fuse_weights
 from Training.person_only_training import get_person_only_sd_experimental
-from Training.quantization import tensor_scale_asym,tensor_scale, calibrate_model
+from Training.quantization import calibrate_model, transfer_to_quantized_model
 from Networks.tinyyolov2_default import TinyYoloV2
 from Networks.tinyyolov2_fused_weights import TinyYoloV2Fused
 from Networks.tinyyolov2_pruned_person_only import TinyYoloV2FusedDynamic
-from Networks.tinyyolov2_quantized_fused import QTinyYoloV2
 from Util.evaluate import run_comparison_benchmark, run_pareto_analysis,get_model_complexity, run_comparison_benchmark_person, evaluate_person_accuracy
 from Util.visualize import plot_quantization_results,plot_inference_time_benchmark_results, plot_pareto_frontier, plot_ap_benchmark_results, plot_person_only_training_history, plot_ablation_comparison, plot_pruning_tradeoff
 from Util.loss import YoloLoss
-from Util.dataloader import VOCDataLoader, VOCDataLoaderPerson
+from Util.dataloader import VOCDataLoaderPerson
 import pandas as pd
-import tqdm
 from Training.pruning import l1_structured_pruning_yolo, densify_yolo_state_dict, fine_tune_smart_pruned
 
 
@@ -236,41 +234,6 @@ def run_quantization_pipeline(float_model, device, loader_new):
     return q_model, ap_q, inf_time_q, size_int8, size_fp32
 
 
-def transfer_to_quantized_model(float_model, calib_dict):
-    q_model = QTinyYoloV2(channels=float_model.channels)
-    
-    q_model.in_scale = torch.tensor(calib_dict["input_scale"])
-    q_model.in_zp = torch.tensor(calib_dict["input_zp"])
-    
-    for i in range(1, 10):
-        float_layer = getattr(float_model, f"conv{i}")
-        q_layer = getattr(q_model, f"qconv{i}")
-        weight = float_layer.weight.data
-        
-        num_out_channels = weight.shape[0]
-        scales = torch.zeros(num_out_channels)
-        for c in range(num_out_channels):
-            max_val = weight[c].abs().max().item()
-            scales[c] = max_val / 127.0 if max_val > 0 else 1.0
-        
-        zero_points = torch.zeros(num_out_channels, dtype=torch.int32)
-        q_weight = torch.quantize_per_channel(weight, scales, zero_points, 0, torch.qint8)
-        
-        q_layer.weight = torch.nn.Parameter(q_weight, requires_grad=False)
-        q_layer.bias = torch.nn.Parameter(float_layer.bias.data, requires_grad=False)
-        
-        q_layer.conv_scale = torch.tensor(calib_dict[f"conv{i}_raw_scale"])
-        q_layer.conv_zp = torch.tensor(calib_dict[f"conv{i}_raw_zp"])
-
-        if i < 9:
-            q_layer.relu_scale = torch.tensor(calib_dict[f"conv{i}_relu_scale"])
-            q_layer.relu_zp = torch.tensor(calib_dict[f"conv{i}_relu_zp"])
-        
-    q_model.repack_all()
-    
-    return q_model
-
-
 if __name__ == "__main__":
     set_seed()
     device = get_device()
@@ -359,11 +322,6 @@ if __name__ == "__main__":
     csv_path = f"./Logs/history_pruning.csv"
     pruning_results.to_csv(csv_path, index=False)
     print(f"History for Pruning saved to {csv_path}")
-
-    best_row = pruning_results.loc[pruning_results['ap'].idxmax()]
-    best_cfg = best_row['channels']
-    ap_finetuned = best_row['ap']
-    inf_time_finetuned = best_row['inf_time']
 
     device_quantized = 'cpu'
     percent_steps = [10, 20, 30, 40, 50, 60, 70, 80]

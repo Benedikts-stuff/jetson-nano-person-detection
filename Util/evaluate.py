@@ -1,6 +1,5 @@
 import time 
 import torch
-import os
 from Util.ap import precision_recall_levels, ap
 from Util.yolo import nms, filter_boxes
 import tqdm
@@ -86,12 +85,6 @@ def evaluate_person_accuracy(model, num_classes_model, device, test_loader, num_
             if idx + 1 == num_samples: break
                 
     return ap(test_precision, test_recall)
-
-
-def count_parameters(model, path):
-    size_bytes = os.path.getsize(path)
-    return size_bytes / (1024 * 1024), sum(p.numel() for p in model.parameters() if p.requires_grad)
-
 
 
 def run_pareto_analysis(study_results, baseline_ap):

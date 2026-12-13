@@ -1,8 +1,5 @@
 import torch
-import torch.nn as nn
-import numpy as np
 import copy
-import tqdm
 from Util.evaluate import evaluate_person_accuracy
 
 def l1_structured_pruning_yolo(state_dict, prune_ratio):
@@ -48,20 +45,6 @@ def densify_yolo_state_dict(state_dict):
         state_dict[f"conv{next_layer}.weight"] = w_next[:, current_keep_idx, :, :]
 
     return state_dict, new_channels
-
-
-def fine_tune_pruned_model(model, train_loader, device, criterion, epochs=5):
-    optimizer = torch.optim.Adam(model.parameters(), lr=1e-5)
-    
-    model.train()
-    for _ in tqdm.tqdm(range(epochs)):
-        for inputs, targets in train_loader:
-            inputs, targets = inputs.to(device), targets.to(device)
-            optimizer.zero_grad()
-            outputs = model(inputs, yolo=False)
-            loss, _ = criterion(outputs, targets)
-            loss.backward()
-            optimizer.step()
 
 
 def fine_tune_smart_pruned(model, train_loader, val_loader, device, criterion, max_epochs=20, patience=4):

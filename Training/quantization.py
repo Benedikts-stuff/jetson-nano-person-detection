@@ -1,10 +1,7 @@
 import torch
-import torch.nn as nn
-import torch.nn.functional as F
-import matplotlib.pyplot as plt
-import torch.ao.nn.quantized.functional as F_q
 import tqdm
 import numpy as np
+from Networks.tinyyolov2_quantized_fused import QTinyYoloV2
 
 def tensor_scale(x):
     max_val = float(x.abs().max())
@@ -23,43 +20,6 @@ def tensor_scale_asym(x):
     # Clamp auf den Bereich 0-255 (sehr wichtig für quint8!)
     zp = max(qmin, min(qmax, zp))
     return scale, int(zp)
-
-
-class QConv2dLeakyReLU(nn.Module):
-    def __init__(self, in_ch, out_ch, kernel_size, stride, padding, use_relu=True):
-        super().__init__()
-        # Dummy-Initialisierung
-        qweight = torch.quantize_per_tensor(torch.randn(out_ch, in_ch, kernel_size, kernel_size), 
-                                            scale=0.01, zero_point=0, dtype=torch.qint8)
-        self.weight = nn.Parameter(qweight, requires_grad=False)
-        self.bias = nn.Parameter(torch.zeros(out_ch), requires_grad=False)
-        
-        # Getrennte Buffer für Conv-Output und ReLU-Output
-        self.register_buffer('conv_scale', torch.tensor(0.1))
-        self.register_buffer('conv_zp', torch.tensor(0))
-        self.register_buffer('relu_scale', torch.tensor(0.1))
-        self.register_buffer('relu_zp', torch.tensor(0))
-        
-        self.stride, self.padding, self.use_relu = stride, padding, use_relu
-        self.repack_weights()
-
-    def repack_weights(self):
-        self._prepack = torch.ops.quantized.conv2d_prepack(
-            self.weight, 
-            self.bias, 
-            [self.stride, self.stride], 
-            [self.padding, self.padding], # Padding (Pos 4)
-            [1, 1],                       # Dilation (Pos 5)
-            1                             # Groups
-        )
-
-    def forward(self, x):
-        # 1. Conv mit Conv-Skalierung
-        x = torch.ops.quantized.conv2d(x, self._prepack, self.conv_scale, self.conv_zp)
-        # 2. Leaky ReLU mit eigener ReLU-Skalierung
-        if self.use_relu:
-            return F_q.leaky_relu(x, negative_slope=0.1, scale=float(self.relu_scale), zero_point=int(self.relu_zp))
-        return x
 
 
 def calibrate_model(model, loader, device, num_batches=12):
@@ -107,3 +67,38 @@ def calibrate_model(model, loader, device, num_batches=12):
             calib_dict[f"{key}_scale"], calib_dict[f"{key}_zp"] = s, zp
             
     return calib_dict
+
+
+def transfer_to_quantized_model(float_model, calib_dict):
+    q_model = QTinyYoloV2(channels=float_model.channels)
+    
+    q_model.in_scale = torch.tensor(calib_dict["input_scale"])
+    q_model.in_zp = torch.tensor(calib_dict["input_zp"])
+    
+    for i in range(1, 10):
+        float_layer = getattr(float_model, f"conv{i}")
+        q_layer = getattr(q_model, f"qconv{i}")
+        weight = float_layer.weight.data
+        
+        num_out_channels = weight.shape[0]
+        scales = torch.zeros(num_out_channels)
+        for c in range(num_out_channels):
+            max_val = weight[c].abs().max().item()
+            scales[c] = max_val / 127.0 if max_val > 0 else 1.0
+        
+        zero_points = torch.zeros(num_out_channels, dtype=torch.int32)
+        q_weight = torch.quantize_per_channel(weight, scales, zero_points, 0, torch.qint8)
+        
+        q_layer.weight = torch.nn.Parameter(q_weight, requires_grad=False)
+        q_layer.bias = torch.nn.Parameter(float_layer.bias.data, requires_grad=False)
+        
+        q_layer.conv_scale = torch.tensor(calib_dict[f"conv{i}_raw_scale"])
+        q_layer.conv_zp = torch.tensor(calib_dict[f"conv{i}_raw_zp"])
+
+        if i < 9:
+            q_layer.relu_scale = torch.tensor(calib_dict[f"conv{i}_relu_scale"])
+            q_layer.relu_zp = torch.tensor(calib_dict[f"conv{i}_relu_zp"])
+        
+    q_model.repack_all()
+    
+    return q_model

@@ -161,20 +161,6 @@ def plot_pruning_tradeoff(pruning_results, save_path='./Plots/pruning_tradeoff.p
 
 
 
-def plot_complexity_vs_ap(results, save_path='./Plots/flops_vs_ap.png'):
-    df = pd.DataFrame(results)
-    
-    plt.figure(figsize=(10, 6))
-    plt.plot(df['mflops'], df['ap'], marker='s', color='forestgreen', label='Model Efficiency')
-    
-    plt.gca().invert_xaxis() 
-    plt.xlabel('Komplexität (MFLOPs) - [Weniger ist effizienter]')
-    plt.ylabel('Average Precision (AP)')
-    plt.title('Genauigkeit im Verhältnis zum Rechenaufwand')
-    plt.grid(True, alpha=0.3)
-    plt.savefig(save_path)
-
-
 def plot_quantization_results(fp32_stats, int8_stats, path='./Plots/quantization_comparison.png'):
     labels = ['Average Precision', 'Inference Time (ms)', 'Model Size (MB)']
     fp32_vals = [fp32_stats['ap'], fp32_stats['time'], fp32_stats['size']]

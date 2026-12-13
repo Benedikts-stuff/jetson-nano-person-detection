@@ -2,7 +2,6 @@ import cv2
 import torch
 import time
 import os
-import numpy as np
 from Networks.tinyyolov2_pruned_person_only import TinyYoloV2FusedDynamic
 
 def gstreamer_pipeline(sensor_id=0, capture_width=1280, capture_height=720, display_width=224, display_height=224, framerate=30, flip_method=0):

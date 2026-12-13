@@ -25,19 +25,19 @@ def set_seed(seed=42):
 
 def describe_checkpoint(ckpt, is_quantized):
     """Model type and pruning percentage for the report, derived from the file name."""
-    model_type = "Baseline"
-    pruning_val = 0
-    if "pruned" in ckpt or "pct" in ckpt:
-        model_type = "Pruned"
-        match = re.search(r'(\d+)pct', ckpt)
-        pruning_val = int(match.group(1)) if match else 0
-    elif "abalation" in ckpt:
+    match = re.search(r'(\d+)pct', ckpt)
+    pruning_val = int(match.group(1)) if match else 0
+    if "ablation" in ckpt:
         model_type = "Ablation"
     elif is_quantized:
         model_type = "Quantized"
-        # Falls bei int8 auch ein Prozentwert im Namen steht:
-        match = re.search(r'(\d+)pct', ckpt)
-        pruning_val = int(match.group(1)) if match else 0
+    elif "best_pruned" in ckpt:
+        # copies of the best pruned model; the file name carries no percentage
+        model_type = "Best pruned"
+    elif "pruned" in ckpt or "pct" in ckpt:
+        model_type = "Pruned"
+    else:
+        model_type = "Baseline"
     return model_type, pruning_val
 
 

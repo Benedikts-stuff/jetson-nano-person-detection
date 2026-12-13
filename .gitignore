@@ -1,9 +1,8 @@
-1-federated_learning/data
-2-quantization/data
-MNIST
-1-federated_learning/data/*.tar.gz
+# VOC data, checkpoints and exported models are not part of the repository
 data/*
 StateDicts/*
+*.pt
+*.onnx
 
 
 # Byte-compiled / optimized / DLL files

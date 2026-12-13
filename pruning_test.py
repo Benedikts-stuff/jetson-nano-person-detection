@@ -43,7 +43,7 @@ def describe_checkpoint(ckpt, is_quantized):
 
 
 def run_full_benchmark(checkpoint_folder="./StateDicts/", output_csv="Logs/final_evaluation_report.csv",
-                       plot_path="pipeline_performance_summary.png"):
+                       plot_path="Plots/pipeline_performance_summary.png"):
     import seaborn as sns
     from Util.dataloader import VOCDataLoaderPerson
 
@@ -161,6 +161,6 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description="Person AP of every checkpoint on the full VOC 2012 validation split.")
     p.add_argument("--weights-dir", default="./StateDicts/", help="folder with .pt checkpoints")
     p.add_argument("--output-csv", default="Logs/final_evaluation_report.csv")
-    p.add_argument("--plot", default="pipeline_performance_summary.png", help="summary plot path")
+    p.add_argument("--plot", default="Plots/pipeline_performance_summary.png", help="summary plot path")
     a = p.parse_args()
     run_full_benchmark(a.weights_dir, a.output_csv, a.plot)

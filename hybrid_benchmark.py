@@ -5,6 +5,7 @@ import time
 import numpy as np
 import os
 import gc  
+from datetime import datetime
 from Networks.tinyyolov2_pruned_person_only import TinyYoloV2FusedDynamic
 from Networks.tinyyolov2_quantized_fused import QTinyYoloV2
 from Networks.tinyyolov2_fused_weights import TinyYoloV2Fused
@@ -20,6 +21,12 @@ def get_file_size_mb(path):
     return os.path.getsize(path) / (1024 * 1024)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
+def default_output_path(base_dir=BASE_DIR, now=None):
+    """A new, dated CSV in Logs/jetson_runs/, so a rerun never overwrites a committed result."""
+    stamp = (now or datetime.now()).strftime("%Y-%m-%d_%H%M%S")
+    return os.path.join(base_dir, "Logs", "jetson_runs", f"{stamp}_hardware_benchmark.csv")
 
 
 def benchmark_jetson_nano(pt_dir=None, onnx_dir=None, output=None, num_runs=100, warmup=15, synthetic_input=False):
@@ -138,7 +145,8 @@ def benchmark_jetson_nano(pt_dir=None, onnx_dir=None, output=None, num_runs=100,
             print(f"    Error: {e}")
 
     if results:
-        df_path = output or os.path.join(base_dir, 'final_hardware_benchmark.csv')
+        df_path = output or default_output_path(base_dir)
+        os.makedirs(os.path.dirname(os.path.abspath(df_path)), exist_ok=True)
         keys = results[0].keys()
         with open(df_path, 'w', newline='') as f:
             dict_writer = csv.DictWriter(f, fieldnames=keys)
@@ -150,7 +158,7 @@ def parse_args(argv=None):
     p = argparse.ArgumentParser(description="Latency benchmark of all PyTorch and ONNX checkpoints (Jetson Nano setup).")
     p.add_argument("--weights-dir", default=None, help="folder with .pt checkpoints (default: StateDicts/)")
     p.add_argument("--onnx-dir", default=None, help="folder with .onnx models (default: StateDicts/ONNX_FINAL_FP32/)")
-    p.add_argument("--output", default=None, help="CSV path (default: final_hardware_benchmark.csv next to this script)")
+    p.add_argument("--output", default=None, help="CSV path (default: a new dated file in Logs/jetson_runs/)")
     p.add_argument("--runs", type=int, default=100, help="timed runs per model (default: 100)")
     p.add_argument("--warmup", type=int, default=15, help="untimed warm-up runs (default: 15)")
     p.add_argument("--synthetic-input", action="store_true",

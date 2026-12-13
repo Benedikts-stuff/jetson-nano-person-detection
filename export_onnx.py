@@ -1,4 +1,5 @@
 import argparse
+import inspect
 import torch
 import os
 
@@ -7,6 +8,10 @@ from Networks.tinyyolov2_default import TinyYoloV2
 from Networks.tinyyolov2_fused_weights import TinyYoloV2Fused
 from Networks.tinyyolov2_pruned_person_only import TinyYoloV2FusedDynamic
 from Util.checkpoints import channels_of, state_dict_of
+
+# torch >= 2.9 defaults to the dynamo-based exporter; this script is meant to use the
+# TorchScript exporter with opset 11. Older torch versions have no such switch.
+LEGACY_EXPORTER = {"dynamo": False} if "dynamo" in inspect.signature(torch.onnx.export).parameters else {}
 
 def run_simple_onnx_export(checkpoint_folder="./StateDicts/", output_folder="./StateDicts/ONNX_FINAL_FP32"):
     device = torch.device("cpu")
@@ -48,6 +53,7 @@ def run_simple_onnx_export(checkpoint_folder="./StateDicts/", output_folder="./S
                 do_constant_folding=True,
                 input_names=['input'],
                 output_names=['output'],
+                **LEGACY_EXPORTER,
             )
             print(f"✅ Erstellt: {onnx_path}")
 

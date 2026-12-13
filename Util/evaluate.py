@@ -5,6 +5,12 @@ from Util.yolo import nms, filter_boxes
 import tqdm
 import pandas as pd
 
+def _synchronize(device):
+    """Wait for queued CUDA kernels so the timing covers the whole forward pass."""
+    if torch.device(device).type == "cuda":
+        torch.cuda.synchronize()
+
+
 def run_comparison_benchmark(models, device, num_samples=500, loader=None):
     if loader is None:
         from Util.dataloader import VOCDataLoader
@@ -18,10 +24,10 @@ def run_comparison_benchmark(models, device, num_samples=500, loader=None):
             img = img.to(device)
             
             for name, net in models.items():
-                torch.cuda.synchronize()
+                _synchronize(device)
                 start = time.perf_counter()
                 _ = net(img)
-                torch.cuda.synchronize()
+                _synchronize(device)
                 stats[name].append((time.perf_counter() - start) * 1000)
 
     return stats
@@ -39,10 +45,10 @@ def run_comparison_benchmark_person(models, device, num_samples=500, loader=None
             img = img.to(device)
             
             for name, net in models.items():
-                torch.cuda.synchronize()
+                _synchronize(device)
                 start = time.perf_counter()
                 _ = net(img)
-                torch.cuda.synchronize()
+                _synchronize(device)
                 stats[name].append((time.perf_counter() - start) * 1000)
 
     return stats

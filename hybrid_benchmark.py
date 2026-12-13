@@ -9,6 +9,7 @@ from Networks.tinyyolov2_pruned_person_only import TinyYoloV2FusedDynamic
 from Networks.tinyyolov2_quantized_fused import QTinyYoloV2
 from Networks.tinyyolov2_fused_weights import TinyYoloV2Fused
 from Networks.tinyyolov2_default import TinyYoloV2
+from Util.checkpoints import channels_of, load_int8_state_dict, state_dict_of
 
 def get_model_parameters(model):
     return sum(p.numel() for p in model.parameters() if p.requires_grad)
@@ -80,25 +81,13 @@ def benchmark_jetson_nano():
 
             else:
                 checkpoint = torch.load(path, map_location='cpu')
-                sd = checkpoint['sd'] if isinstance(checkpoint, dict) and 'sd' in checkpoint else checkpoint
-                
-                if isinstance(checkpoint, dict) and 'cfg' in checkpoint:
-                    cfg = checkpoint['cfg']
-                else:
-                    try:
-                        prefix = "qconv" if "qconv1.weight" in sd else "conv"
-                        cfg = [sd[f"{prefix}{i}.weight"].shape[0] for i in range(1, 9)]
-                    except: cfg = [16, 32, 64, 128, 256, 512, 1024, 1024]
+                sd = state_dict_of(checkpoint)
+                cfg = channels_of(checkpoint)
 
                 if "voc_pretrained" in file_name.lower(): model = TinyYoloV2(num_classes=20)
                 elif "voc_fused.pt" == file_name.lower(): model = TinyYoloV2Fused(num_classes=20)
                 elif "int8" in file_name.lower():
-                    model = QTinyYoloV2(channels=cfg)
-                    for name, param in sd.items():
-                        parts = name.split('.'); target = model
-                        for part in parts[:-1]: target = getattr(target, part)
-                        setattr(target, parts[-1], torch.nn.Parameter(param, requires_grad=False))
-                    model.repack_all()
+                    model = load_int8_state_dict(QTinyYoloV2(channels=cfg), sd)
                 else: model = TinyYoloV2FusedDynamic(num_classes=1, channels=cfg)
 
                 if "int8" not in file_name.lower(): model.load_state_dict(sd)

@@ -14,6 +14,7 @@ from Networks.tinyyolov2_pruned_person_only import TinyYoloV2FusedDynamic
 from Networks.tinyyolov2_quantized_fused import QTinyYoloV2
 from Util.evaluate import evaluate_person_accuracy
 from Util.dataloader import VOCDataLoaderPerson
+from Util.checkpoints import channels_of, load_int8_state_dict, state_dict_of
 
 def set_seed(seed=42):
     random.seed(seed)
@@ -23,13 +24,6 @@ def set_seed(seed=42):
         torch.cuda.manual_seed_all(seed)
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
-
-def extract_cfg_from_state_dict(sd):
-    cfg = []
-    for key in sorted(sd.keys()):
-        if 'weight' in key and len(sd[key].shape) == 4:
-            cfg.append(sd[key].shape[0])
-    return cfg
 
 def run_full_benchmark():
     # Wir setzen die Engine für PC (x86)
@@ -54,7 +48,7 @@ def run_full_benchmark():
             current_device = "cpu" if is_quantized else ("cuda" if torch.cuda.is_available() else "cpu")
 
             checkpoint = torch.load(ckpt_path, map_location=current_device)
-            sd = checkpoint['sd'] if 'sd' in checkpoint else checkpoint
+            sd = state_dict_of(checkpoint)
             
             if "voc_pretrained.pt" in ckpt:
                 num_classes = 20
@@ -67,29 +61,12 @@ def run_full_benchmark():
 
             elif is_quantized:
                 num_classes = 1
-                cfg = checkpoint.get('cfg', extract_cfg_from_state_dict(sd))
-                if len(cfg) > 8: cfg = cfg[:8] # Nur die 8 Conv-Layer
-                
+                cfg = channels_of(checkpoint)
                 model = QTinyYoloV2(channels=cfg, num_classes=1).to(current_device)
-                
-                for name, loaded_param in sd.items():
-                    try:
-                        parts = name.split('.')
-                        submod = model
-                        for part in parts[:-1]:
-                            submod = getattr(submod, part)
-                        
-                        delattr(submod, parts[-1])
-                        setattr(submod, parts[-1], loaded_param)
-                    except Exception:
-                        setattr(model, name, loaded_param)
-                
-                model.repack_all() 
+                load_int8_state_dict(model, sd)
             else:
                 num_classes = 1
-                cfg = checkpoint.get('cfg', extract_cfg_from_state_dict(sd))
-                if len(cfg) > 8: cfg = cfg[:8]
-                
+                cfg = channels_of(checkpoint)
                 model = TinyYoloV2FusedDynamic(num_classes=1, channels=cfg).to(current_device)
                 model.load_state_dict(sd)
 

@@ -5,13 +5,7 @@ import os
 from Networks.tinyyolov2_default import TinyYoloV2
 from Networks.tinyyolov2_fused_weights import TinyYoloV2Fused
 from Networks.tinyyolov2_pruned_person_only import TinyYoloV2FusedDynamic
-
-def extract_cfg_from_state_dict(sd):
-    cfg = []
-    for key in sorted(sd.keys()):
-        if 'weight' in key and len(sd[key].shape) == 4:
-            cfg.append(sd[key].shape[0])
-    return cfg
+from Util.checkpoints import channels_of, state_dict_of
 
 def run_simple_onnx_export():
     device = torch.device("cpu")
@@ -30,7 +24,7 @@ def run_simple_onnx_export():
         try:
             path = os.path.join(checkpoint_folder, ckpt)
             checkpoint = torch.load(path, map_location=device, weights_only=False)
-            sd = checkpoint['sd'] if isinstance(checkpoint, dict) and 'sd' in checkpoint else checkpoint
+            sd = state_dict_of(checkpoint)
             
             # Modell-Logik wie gehabt
             if "voc_pretrained" in ckpt:
@@ -38,9 +32,7 @@ def run_simple_onnx_export():
             elif "voc_fused.pt" == ckpt:
                 model = TinyYoloV2Fused(num_classes=20)
             else:
-                cfg = checkpoint.get('cfg', extract_cfg_from_state_dict(sd)) if isinstance(checkpoint, dict) else extract_cfg_from_state_dict(sd)
-                if len(cfg) > 8: cfg = cfg[:8]
-                model = TinyYoloV2FusedDynamic(num_classes=1, channels=cfg)
+                model = TinyYoloV2FusedDynamic(num_classes=1, channels=channels_of(checkpoint))
 
             model.load_state_dict(sd)
             model.eval()

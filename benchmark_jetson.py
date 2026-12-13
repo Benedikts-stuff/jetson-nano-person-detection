@@ -9,6 +9,7 @@ from Networks.tinyyolov2_pruned_person_only import TinyYoloV2FusedDynamic
 from Networks.tinyyolov2_quantized_fused import QTinyYoloV2
 from Networks.tinyyolov2_fused_weights import TinyYoloV2Fused
 from Networks.tinyyolov2_default import TinyYoloV2
+from Util.checkpoints import channels_of, load_int8_state_dict, state_dict_of
 
 def benchmark_jetson_nano():
     if torch.backends.quantized.engine != 'qnnpack':
@@ -63,22 +64,8 @@ def benchmark_jetson_nano():
         try:
             checkpoint = torch.load(path, map_location='cpu')
             
-            if isinstance(checkpoint, dict) and 'cfg' in checkpoint:
-                cfg = checkpoint['cfg']
-                sd = checkpoint['sd']
-            else:
-                sd = checkpoint
-                try:
-                    prefix = "qconv" if "qconv1.weight" in sd else "conv"
-
-                    cfg = []
-                    for i in range(1,9):
-                        channels = sd[f"{prefix}{i}.weight"].shape[0]
-                        cfg.append(channels)
-                    print(f"detected structure: {cfg}")
-                except KeyError:
-                    cfg = [16,32,64,128,256,512,1024,1024]
-            
+            sd = state_dict_of(checkpoint)
+            cfg = channels_of(checkpoint)
 
             if "voc_pretrained.pt" in file_name.lower():
                 model = TinyYoloV2(num_classes=20)
@@ -96,15 +83,7 @@ def benchmark_jetson_nano():
                 inf_device = device
 
             elif "int8" in file_name.lower():
-                model = QTinyYoloV2(channels=cfg)
-                for name, param in sd.items():
-                    parts = name.split('.')
-                    target = model 
-                    for part in parts[:-1]:
-                        target = getattr(target, part)
-
-                    setattr(target, parts[-1], torch.nn.Parameter(param, requires_grad=False))
-                model.repack_all()
+                model = load_int8_state_dict(QTinyYoloV2(channels=cfg), sd)
                 inf_device = torch.device("cpu")
             else:
                 model = TinyYoloV2FusedDynamic(num_classes=1, channels=cfg)

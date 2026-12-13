@@ -5,7 +5,6 @@ import random
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-import seaborn as sns
 
 # Deine spezifischen Imports
 from Networks.tinyyolov2_default import TinyYoloV2
@@ -13,7 +12,6 @@ from Networks.tinyyolov2_fused_weights import TinyYoloV2Fused
 from Networks.tinyyolov2_pruned_person_only import TinyYoloV2FusedDynamic
 from Networks.tinyyolov2_quantized_fused import QTinyYoloV2
 from Util.evaluate import evaluate_person_accuracy
-from Util.dataloader import VOCDataLoaderPerson
 from Util.checkpoints import channels_of, load_int8_state_dict, state_dict_of
 
 def set_seed(seed=42):
@@ -25,7 +23,28 @@ def set_seed(seed=42):
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
 
+def describe_checkpoint(ckpt, is_quantized):
+    """Model type and pruning percentage for the report, derived from the file name."""
+    model_type = "Baseline"
+    pruning_val = 0
+    if "pruned" in ckpt or "pct" in ckpt:
+        model_type = "Pruned"
+        match = re.search(r'(\d+)pct', ckpt)
+        pruning_val = int(match.group(1)) if match else 0
+    elif "abalation" in ckpt:
+        model_type = "Ablation"
+    elif is_quantized:
+        model_type = "Quantized"
+        # Falls bei int8 auch ein Prozentwert im Namen steht:
+        match = re.search(r'(\d+)pct', ckpt)
+        pruning_val = int(match.group(1)) if match else 0
+    return model_type, pruning_val
+
+
 def run_full_benchmark():
+    import seaborn as sns
+    from Util.dataloader import VOCDataLoaderPerson
+
     # Wir setzen die Engine für PC (x86)
     torch.backends.quantized.engine = 'fbgemm'
     set_seed()
@@ -83,20 +102,7 @@ def run_full_benchmark():
                 num_samples=num_test_images
             )
 
-            # --- METADATEN ---
-            model_type = "Baseline"
-            pruning_val = 0
-            if "pruned" in ckpt or "pct" in ckpt:
-                model_type = "Pruned"
-                match = re.search(r'(\d+)pct', ckpt)
-                pruning_val = int(match.group(1)) if match else 0
-            elif "abalation" in ckpt:
-                model_type = "Ablation"
-            elif is_quantized:
-                model_type = "Quantized"
-                # Falls bei int8 auch ein Prozentwert im Namen steht:
-                match = re.search(r'(\d+)pct', ckpt)
-                pruning_val = int(match.group(1)) if match else 0
+            model_type, pruning_val = describe_checkpoint(ckpt, is_quantized)
 
             results.append({
                 "Filename": ckpt,

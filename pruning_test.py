@@ -1,3 +1,4 @@
+import argparse
 import torch
 import os
 import re
@@ -41,7 +42,8 @@ def describe_checkpoint(ckpt, is_quantized):
     return model_type, pruning_val
 
 
-def run_full_benchmark():
+def run_full_benchmark(checkpoint_folder="./StateDicts/", output_csv="Logs/final_evaluation_report.csv",
+                       plot_path="pipeline_performance_summary.png"):
     import seaborn as sns
     from Util.dataloader import VOCDataLoaderPerson
 
@@ -49,9 +51,7 @@ def run_full_benchmark():
     torch.backends.quantized.engine = 'fbgemm'
     set_seed()
     
-    checkpoint_folder = "./StateDicts/"
-    output_csv = "Logs/final_evaluation_report.csv"
-    os.makedirs("Logs", exist_ok=True)
+    os.makedirs(os.path.dirname(output_csv) or ".", exist_ok=True)
     
     # DataLoader (PC: is_baseline=True für saubere Validierung ohne Augmentierung)
     val_loader = VOCDataLoaderPerson(batch_size=1, train=False, is_baseline=True) 
@@ -155,8 +155,13 @@ def run_full_benchmark():
     plt.legend(bbox_to_anchor=(1.05, 1), loc='upper left')
     plt.grid(True, alpha=0.3)
     plt.tight_layout()
-    plt.savefig("pipeline_performance_summary.png")
+    plt.savefig(plot_path)
     plt.show()
 
 if __name__ == "__main__":
-    run_full_benchmark()
+    p = argparse.ArgumentParser(description="Person AP of every checkpoint on the full VOC 2012 validation split.")
+    p.add_argument("--weights-dir", default="./StateDicts/", help="folder with .pt checkpoints")
+    p.add_argument("--output-csv", default="Logs/final_evaluation_report.csv")
+    p.add_argument("--plot", default="pipeline_performance_summary.png", help="summary plot path")
+    a = p.parse_args()
+    run_full_benchmark(a.weights_dir, a.output_csv, a.plot)

@@ -1,10 +1,10 @@
+import argparse
 import torch
 import csv
 import time
 import numpy as np
 import os
 import gc  
-from Util.dataloader import VOCDataLoaderPerson
 from Networks.tinyyolov2_pruned_person_only import TinyYoloV2FusedDynamic
 from Networks.tinyyolov2_quantized_fused import QTinyYoloV2
 from Networks.tinyyolov2_fused_weights import TinyYoloV2Fused
@@ -17,26 +17,33 @@ def get_model_parameters(model):
 def get_file_size_mb(path):
     return os.path.getsize(path) / (1024 * 1024)
 
-def benchmark_jetson_nano():
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
+def benchmark_jetson_nano(pt_dir=None, onnx_dir=None, output=None, num_runs=100, warmup=15, synthetic_input=False):
+    """Time every checkpoint in pt_dir (PyTorch) and onnx_dir (ONNX Runtime) on CPU and, if available, CUDA."""
     if torch.backends.quantized.engine != 'qnnpack':
         torch.backends.quantized.engine = 'qnnpack'
     
     cuda_available = torch.cuda.is_available()
-    base_dir = os.path.dirname(os.path.abspath(__file__))
-    pt_dir = os.path.join(base_dir, "StateDicts")
-    onnx_dir = os.path.join(base_dir, "StateDicts/ONNX_FINAL_FP32")
+    base_dir = BASE_DIR
+    pt_dir = pt_dir or os.path.join(base_dir, "StateDicts")
+    onnx_dir = onnx_dir or os.path.join(base_dir, "StateDicts/ONNX_FINAL_FP32")
 
-    try:
-        loader = VOCDataLoaderPerson(train=False, batch_size=1, is_baseline=False)
-        img, _ = next(iter(loader))
-        img_np = img.numpy()
-    except Exception as e:
-        print(f"Error loading data: {e}")
-        return
+    if synthetic_input:
+        # latency does not depend on the image content; no VOC data needed
+        img = torch.randn(1, 3, 320, 320, generator=torch.Generator().manual_seed(0))
+    else:
+        try:
+            from Util.dataloader import VOCDataLoaderPerson
+            loader = VOCDataLoaderPerson(train=False, batch_size=1, is_baseline=False)
+            img, _ = next(iter(loader))
+        except Exception as e:
+            print(f"Error loading data: {e}")
+            return
+    img_np = img.numpy()
 
     results = []
-    num_runs = 100 
-    warmup = 15 
 
     test_tasks = []
     
@@ -129,7 +136,7 @@ def benchmark_jetson_nano():
             print(f"    Error: {e}")
 
     if results:
-        df_path = os.path.join(base_dir, 'final_hardware_benchmark.csv')
+        df_path = output or os.path.join(base_dir, 'final_hardware_benchmark.csv')
         keys = results[0].keys()
         with open(df_path, 'w', newline='') as f:
             dict_writer = csv.DictWriter(f, fieldnames=keys)
@@ -137,5 +144,19 @@ def benchmark_jetson_nano():
             dict_writer.writerows(results)
         print(f"\nBenchmark abgeschlossen! Datei: {df_path}")
 
+def parse_args(argv=None):
+    p = argparse.ArgumentParser(description="Latency benchmark of all PyTorch and ONNX checkpoints (Jetson Nano setup).")
+    p.add_argument("--weights-dir", default=None, help="folder with .pt checkpoints (default: StateDicts/)")
+    p.add_argument("--onnx-dir", default=None, help="folder with .onnx models (default: StateDicts/ONNX_FINAL_FP32/)")
+    p.add_argument("--output", default=None, help="CSV path (default: final_hardware_benchmark.csv next to this script)")
+    p.add_argument("--runs", type=int, default=100, help="timed runs per model (default: 100)")
+    p.add_argument("--warmup", type=int, default=15, help="untimed warm-up runs (default: 15)")
+    p.add_argument("--synthetic-input", action="store_true",
+                   help="time a random 320x320 input instead of the first VOC validation image")
+    return p.parse_args(argv)
+
+
 if __name__ == "__main__":
-    benchmark_jetson_nano()
+    a = parse_args()
+    benchmark_jetson_nano(pt_dir=a.weights_dir, onnx_dir=a.onnx_dir, output=a.output, num_runs=a.runs,
+                          warmup=a.warmup, synthetic_input=a.synthetic_input)

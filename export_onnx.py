@@ -1,3 +1,4 @@
+import argparse
 import torch
 import os
 
@@ -7,10 +8,8 @@ from Networks.tinyyolov2_fused_weights import TinyYoloV2Fused
 from Networks.tinyyolov2_pruned_person_only import TinyYoloV2FusedDynamic
 from Util.checkpoints import channels_of, state_dict_of
 
-def run_simple_onnx_export():
+def run_simple_onnx_export(checkpoint_folder="./StateDicts/", output_folder="./StateDicts/ONNX_FINAL_FP32"):
     device = torch.device("cpu")
-    checkpoint_folder = "./StateDicts/"
-    output_folder = "./StateDicts/ONNX_FINAL_FP32"
     os.makedirs(output_folder, exist_ok=True)
 
     # Wir nehmen alle .pt Dateien (außer die int8, da die eh nicht direkt gehen)
@@ -56,4 +55,8 @@ def run_simple_onnx_export():
             print(f"❌ Fehler bei {ckpt}: {e}")
 
 if __name__ == "__main__":
-    run_simple_onnx_export()
+    p = argparse.ArgumentParser(description="Export every FP32 checkpoint to ONNX (opset 11).")
+    p.add_argument("--weights-dir", default="./StateDicts/", help="folder with .pt checkpoints")
+    p.add_argument("--output-dir", default="./StateDicts/ONNX_FINAL_FP32", help="where the .onnx files go")
+    a = p.parse_args()
+    run_simple_onnx_export(a.weights_dir, a.output_dir)

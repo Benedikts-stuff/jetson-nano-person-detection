@@ -1,5 +1,4 @@
 import torch
-torch.backends.quantized.engine = 'fbgemm'
 import gc
 import os
 import copy
@@ -7,7 +6,7 @@ import random
 import numpy as np
 from Training.fusing_weights import fuse_weights
 from Training.person_only_training import get_person_only_sd_experimental
-from Training.quantization import calibrate_model, transfer_to_quantized_model
+from Training.quantization import calibrate_model, select_quantized_engine, transfer_to_quantized_model
 from Networks.tinyyolov2_default import TinyYoloV2
 from Networks.tinyyolov2_fused_weights import TinyYoloV2Fused
 from Networks.tinyyolov2_pruned_person_only import TinyYoloV2FusedDynamic
@@ -17,6 +16,8 @@ from Util.loss import YoloLoss
 from Util.dataloader import VOCDataLoaderPerson
 import pandas as pd
 from Training.pruning import l1_structured_pruning_yolo, densify_yolo_state_dict, fine_tune_smart_pruned
+
+select_quantized_engine('fbgemm')
 
 
 def cleanup(*args):

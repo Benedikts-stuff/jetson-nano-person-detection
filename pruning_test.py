@@ -13,6 +13,7 @@ from Networks.tinyyolov2_fused_weights import TinyYoloV2Fused
 from Networks.tinyyolov2_pruned_person_only import TinyYoloV2FusedDynamic
 from Networks.tinyyolov2_quantized_fused import QTinyYoloV2
 from Util.evaluate import evaluate_person_accuracy
+from Training.quantization import select_quantized_engine
 from Util.checkpoints import channels_of, load_int8_state_dict, state_dict_of
 
 def set_seed(seed=42):
@@ -47,8 +48,7 @@ def run_full_benchmark(checkpoint_folder="./StateDicts/", output_csv="Logs/final
     import seaborn as sns
     from Util.dataloader import VOCDataLoaderPerson
 
-    # Wir setzen die Engine für PC (x86)
-    torch.backends.quantized.engine = 'fbgemm'
+    select_quantized_engine('fbgemm')
     set_seed()
     
     os.makedirs(os.path.dirname(output_csv) or ".", exist_ok=True)

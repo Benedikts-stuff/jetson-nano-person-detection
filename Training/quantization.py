@@ -3,6 +3,17 @@ import tqdm
 import numpy as np
 from Networks.tinyyolov2_quantized_fused import QTinyYoloV2
 
+def select_quantized_engine(preferred="fbgemm"):
+    """Use the preferred quantized backend if this machine supports it, else qnnpack.
+
+    fbgemm only exists on x86; ARM machines such as the Jetson Nano have qnnpack.
+    """
+    engines = torch.backends.quantized.supported_engines
+    engine = preferred if preferred in engines else "qnnpack"
+    torch.backends.quantized.engine = engine
+    return engine
+
+
 def tensor_scale(x):
     max_val = float(x.abs().max())
     return max_val / 127.0 if max_val > 0 else 1.0

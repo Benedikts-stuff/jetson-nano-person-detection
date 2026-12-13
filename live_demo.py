@@ -8,7 +8,8 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
 def gstreamer_pipeline(sensor_id=0, capture_width=1280, capture_height=720, display_width=224, display_height=224, framerate=30, flip_method=0):
-    # CSI camera pipeline for the Jetson Nano, based on the JetsonHacks CSI-Camera example (MIT)
+    # CSI camera pipeline for the Jetson Nano, adapted from the JetsonHacks CSI-Camera example
+    # (MIT License, Copyright (c) JetsonHacks); see THIRD_PARTY_NOTICES.md
     return (
         "nvarguscamerasrc sensor-id=%d ! "
         "video/x-raw(memory:NVMM), width=(int)%d, height=(int)%d, framerate=(fraction)%d/1 ! "

@@ -1,3 +1,7 @@
+# l1_structured_pruning_yolo and densify_yolo_state_dict are adapted from my solutions to the
+# structured-pruning exercise of the KIT Embedded Machine Learning Lab, extended from the
+# exercise network to the TinyYOLOv2 layers. The pruning study around them is this project's own.
+
 import torch
 import copy
 from Util.evaluate import evaluate_person_accuracy

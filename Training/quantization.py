@@ -1,3 +1,6 @@
+# tensor_scale_asym is taken from my solution to the quantization exercise of the KIT Embedded
+# Machine Learning Lab. Calibration and the INT8 conversion of TinyYOLOv2 are this project's own.
+
 import torch
 import tqdm
 import numpy as np

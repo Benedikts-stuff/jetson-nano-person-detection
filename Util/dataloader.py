@@ -1,3 +1,9 @@
+# Based on the VOC data loader provided by the KIT Embedded Machine Learning Lab
+# (winter term 2025/26), trimmed to the parts this project uses: the class list,
+# class_to_num, the 10-box target format and the person-index subset come from there.
+# The albumentations-based VOCTransform and the person-only and baseline modes were
+# written for this project.
+
 import torch
 import json
 import numpy as np

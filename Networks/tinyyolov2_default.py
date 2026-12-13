@@ -1,3 +1,7 @@
+# Base code provided by the KIT Embedded Machine Learning Lab (winter term 2025/26),
+# trimmed to the parts this project uses (here: all of it, unchanged).
+# Not covered by this repository's MIT license.
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F

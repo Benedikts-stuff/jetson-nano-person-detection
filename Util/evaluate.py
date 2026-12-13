@@ -1,3 +1,7 @@
+# The AP loop in evaluate_person_accuracy follows the evaluation example of the KIT
+# Embedded Machine Learning Lab: filter_boxes, NMS at IoU 0.5 and precision_recall_levels
+# per image. The latency benchmarks are this project's own.
+
 import time 
 import torch
 from Util.ap import precision_recall_levels, ap

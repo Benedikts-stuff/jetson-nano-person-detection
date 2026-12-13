@@ -1,3 +1,7 @@
+# Base code provided by the KIT Embedded Machine Learning Lab (winter term 2025/26),
+# trimmed to the parts this project uses; the kept code is unchanged apart from the
+# import path. Not covered by this repository's MIT license.
+
 import torch
 import numpy as np
 

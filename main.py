@@ -154,7 +154,7 @@ def run_pruning_study(save_path_plot, device, criterion, loader_new, train_loade
     base_model.load_state_dict(current_sd)
     base_flops, base_macs = get_model_complexity(base_model)
     
-    print("Evaluating Baseline (0% Pruning, 2000 samples)...")
+    print("Evaluating Baseline (0% Pruning, 1000 samples)...")
     ap_base = evaluate_person_accuracy(base_model, 1, device, loader_new, num_samples=1000)
     inf_time_base = np.mean(run_comparison_benchmark_person({"base": base_model}, device, num_samples=1000)["base"])
     
@@ -255,7 +255,7 @@ if __name__ == "__main__":
 
     #--------------Plot inference time of default net vs inference time of fused net------------------------------------------------
     inference_stats = run_comparison_benchmark(models_to_test, device, num_samples=2000)
-    plot_inference_time_benchmark_results(inference_stats, title="Total imference time for 2000 datapoints (RTX 2070 Super)", path='./Plots/inference_comparison_bars.png' )
+    plot_inference_time_benchmark_results(inference_stats, title="Total inference time for 2000 datapoints (RTX 2070 Super)", path='./Plots/inference_comparison_bars.png' )
 
     #--------------Fine tune for person only detection------------------------------------------------------------------------------
     fused_sd = torch.load("./StateDicts/voc_fused.pt")

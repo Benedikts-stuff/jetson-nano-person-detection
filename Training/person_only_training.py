@@ -26,7 +26,7 @@ def get_person_only_sd_experimental(num_epochs, eval_samples, model, device, cri
             param.requires_grad = ('conv9' in name)
 
     optimizer = optim.Adam(model.parameters(), lr=0.001)
-    scheduler = lr_scheduler.ReduceLROnPlateau(optimizer, mode=lr_mode, factor=0.5, patience=4, threshold=lr_threshold) # modus muss min sein wenn ich den loss benutze statt AP
+    scheduler = lr_scheduler.ReduceLROnPlateau(optimizer, mode=lr_mode, factor=0.5, patience=4, threshold=lr_threshold) # mode must be 'min' when stepping on the loss instead of AP
 
     for epoch in range(num_epochs):
         model.train()
@@ -53,7 +53,7 @@ def get_person_only_sd_experimental(num_epochs, eval_samples, model, device, cri
                 {'params': backbone_params, 'lr': 1e-6},
                 {'params': model.conv9.parameters(), 'lr': 1e-4}
             ])
-            scheduler = lr_scheduler.ReduceLROnPlateau(optimizer, mode=lr_mode, factor=0.5, patience=3, threshold=lr_threshold) # hier auch wieder zu min wenn loss benutzt
+            scheduler = lr_scheduler.ReduceLROnPlateau(optimizer, mode=lr_mode, factor=0.5, patience=3, threshold=lr_threshold) # 'min' here too when stepping on the loss
 
         running_loss = 0.0
         for inputs, targets in tqdm.tqdm(train_loader, desc=f"Epoch {epoch+1}"):
@@ -68,7 +68,7 @@ def get_person_only_sd_experimental(num_epochs, eval_samples, model, device, cri
         avg_loss = running_loss / len(train_loader)
 
         if np.isnan(avg_loss):
-            print("!!! Loss explodedto NaN so we break this scenario")
+            print("!!! Loss exploded to NaN, stopping this scenario")
             break
 
         current_ap = evaluate_person_accuracy(model, 1, device, val_loader ,eval_samples)
@@ -87,7 +87,7 @@ def get_person_only_sd_experimental(num_epochs, eval_samples, model, device, cri
             print(f"New best AP: {best_ap:.4f}")
 
         if not use_ap:
-            scheduler.step(avg_loss) #scheduler basierend auf loss
+            scheduler.step(avg_loss) # scheduler steps on the loss
         else: 
             scheduler.step(current_ap)
     

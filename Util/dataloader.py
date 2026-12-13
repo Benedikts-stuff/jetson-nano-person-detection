@@ -64,7 +64,7 @@ class VOCTransform:
             if self.only_person:
                 if label == class_to_num("person"):
                     raw_bboxes.append([xmin, ymin, xmax, ymax])
-                    raw_labels.append(0) # 0 für Person
+                    raw_labels.append(0) # 0 = person
             else:
                 raw_bboxes.append([xmin, ymin, xmax, ymax])
                 raw_labels.append(label)

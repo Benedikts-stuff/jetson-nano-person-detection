@@ -144,7 +144,7 @@ def benchmark_jetson_nano(pt_dir=None, onnx_dir=None, output=None, num_runs=100,
             dict_writer = csv.DictWriter(f, fieldnames=keys)
             dict_writer.writeheader()
             dict_writer.writerows(results)
-        print(f"\nBenchmark abgeschlossen! Datei: {df_path}")
+        print(f"\nBenchmark finished: {df_path}")
 
 def parse_args(argv=None):
     p = argparse.ArgumentParser(description="Latency benchmark of all PyTorch and ONNX checkpoints (Jetson Nano setup).")

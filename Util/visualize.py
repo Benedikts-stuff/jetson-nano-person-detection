@@ -59,7 +59,7 @@ def plot_person_only_training_history(history):
     fig, ax1 = plt.subplots(figsize=(10, 6))
 
     color = 'tab:red'
-    ax1.set_xlabel('Epoche')
+    ax1.set_xlabel('Epoch')
     ax1.set_ylabel('Loss', color=color)
     ax1.plot(epochs, history["loss"], color=color, marker='o', label='Training Loss')
     ax1.tick_params(axis='y', labelcolor=color)
@@ -137,7 +137,7 @@ def plot_pruning_tradeoff(pruning_results, save_path='./Plots/pruning_tradeoff.p
     
     plt.figure(figsize=(10, 6))
     
-    plt.plot(df['inf_time'], df['ap'], marker='o', linestyle='-', linewidth=2, markersize=8, color='royalblue', label='Pruning Kurve')
+    plt.plot(df['inf_time'], df['ap'], marker='o', linestyle='-', linewidth=2, markersize=8, color='royalblue', label='Pruning curve')
     
     for i, row in df.iterrows():
         plt.annotate(f"{row['ratio']*100:.0f}%", 
@@ -150,7 +150,7 @@ def plot_pruning_tradeoff(pruning_results, save_path='./Plots/pruning_tradeoff.p
     plt.ylabel('mAP (Average Precision)', fontsize=12)
     plt.title('Pruning Trade-off: Performance vs. Speed', fontsize=14)
     
-    plt.scatter(df.iloc[0]['inf_time'], df.iloc[0]['ap'], color='red', s=150, edgecolors='black', label='Basis Modell (0%)', zorder=5)
+    plt.scatter(df.iloc[0]['inf_time'], df.iloc[0]['ap'], color='red', s=150, edgecolors='black', label='Base model (0%)', zorder=5)
 
     plt.grid(True, linestyle=':', alpha=0.6)
     plt.legend()

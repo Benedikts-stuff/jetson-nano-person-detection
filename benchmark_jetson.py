@@ -141,7 +141,7 @@ def benchmark_jetson_nano():
 
 
     if not results: 
-        print("No resultd")
+        print("No results")
         return
     base_dir = os.path.dirname(os.path.abspath(__file__))
     csv_path = os.path.join(base_dir, 'jetson_nano_benchmark_results.csv')

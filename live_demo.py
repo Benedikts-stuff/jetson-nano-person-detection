@@ -46,11 +46,11 @@ def main(model_path, res=224, threshold=0.3):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model = load_model(model_path, device)
 
-    print(f"Starte High-Speed Demo ({res}x{res})...")
+    print(f"Starting live demo ({res}x{res})...")
     cap = cv2.VideoCapture(gstreamer_pipeline(display_width=res, display_height=res), cv2.CAP_GSTREAMER)
 
     if not cap.isOpened():
-        print("Fehler: Kamera konnte nicht geöffnet werden!")
+        print("Error: could not open the camera")
         exit()
 
     now = time.time()

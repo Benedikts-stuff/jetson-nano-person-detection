@@ -49,7 +49,7 @@ def densify_yolo_state_dict(state_dict):
 
 def fine_tune_smart_pruned(model, train_loader, val_loader, device, criterion, max_epochs=20, patience=4):
     """
-    Optimiertes Retraining mit Early Stopping und LR-Scheduling.
+    Fine-tune a pruned model with early stopping on the validation AP and LR scheduling.
     """
     optimizer = torch.optim.Adam(model.parameters(), lr=1e-5)
     scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, mode='max', factor=0.5, patience=2)
@@ -80,7 +80,7 @@ def fine_tune_smart_pruned(model, train_loader, val_loader, device, criterion, m
             epochs_no_improve += 1
             
         if epochs_no_improve >= patience:
-            print(f"      >>> Early Stopping nach {epoch+1} Epochen.")
+            print(f"      >>> Early stopping after {epoch+1} epochs.")
             break
             
     model.load_state_dict(best_state_local)

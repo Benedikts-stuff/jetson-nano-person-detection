@@ -7,13 +7,13 @@ from Networks.yolo_head import ANCHORS, decode_yolo
 class QConv2dLeakyReLU(nn.Module):
     def __init__(self, in_ch, out_ch, kernel_size, stride, padding, use_relu=True):
         super().__init__()
-        # Dummy-Initialisierung
+        # placeholder weights, replaced by transfer_to_quantized_model or a loaded state dict
         qweight = torch.quantize_per_tensor(torch.randn(out_ch, in_ch, kernel_size, kernel_size), 
                                             scale=0.01, zero_point=0, dtype=torch.qint8)
         self.weight = nn.Parameter(qweight, requires_grad=False)
         self.bias = nn.Parameter(torch.zeros(out_ch), requires_grad=False)
         
-        # Getrennte Buffer für Conv-Output und ReLU-Output
+        # separate quantization parameters for the conv output and the LeakyReLU output
         self.register_buffer('conv_scale', torch.tensor(0.1))
         self.register_buffer('conv_zp', torch.tensor(0))
         self.register_buffer('relu_scale', torch.tensor(0.1))
@@ -33,9 +33,9 @@ class QConv2dLeakyReLU(nn.Module):
         )
 
     def forward(self, x):
-        # 1. Conv mit Conv-Skalierung
+        # 1. conv, requantized with the conv output scale
         x = torch.ops.quantized.conv2d(x, self._prepack, self.conv_scale, self.conv_zp)
-        # 2. Leaky ReLU mit eigener ReLU-Skalierung
+        # 2. LeakyReLU with its own output scale
         if self.use_relu:
             return F_q.leaky_relu(x, negative_slope=0.1, scale=float(self.relu_scale), zero_point=int(self.relu_zp))
         return x

@@ -7,7 +7,6 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-# Deine spezifischen Imports
 from Networks.tinyyolov2_default import TinyYoloV2
 from Networks.tinyyolov2_fused_weights import TinyYoloV2Fused
 from Networks.tinyyolov2_pruned_person_only import TinyYoloV2FusedDynamic
@@ -53,7 +52,7 @@ def run_full_benchmark(checkpoint_folder="./StateDicts/", output_csv="Logs/final
     
     os.makedirs(os.path.dirname(output_csv) or ".", exist_ok=True)
     
-    # DataLoader (PC: is_baseline=True für saubere Validierung ohne Augmentierung)
+    # is_baseline=True: resize only, no augmentation and no normalisation
     val_loader = VOCDataLoaderPerson(batch_size=1, train=False, is_baseline=True) 
 
     results = []
@@ -93,7 +92,7 @@ def run_full_benchmark(checkpoint_folder="./StateDicts/", output_csv="Logs/final
 
             # --- ACCURACY TEST ---
             num_test_images = len(val_loader.dataset)
-            # Zum schnellen Testen num_samples=100, für finalen Report das ganze Set
+            # the whole validation split (use e.g. 100 samples for a quick check)
             ap_val = evaluate_person_accuracy(
                 model=model, 
                 num_classes_model=num_classes, 
@@ -123,11 +122,11 @@ def run_full_benchmark(checkpoint_folder="./StateDicts/", output_csv="Logs/final
     df = pd.DataFrame(results)
     df.to_csv(output_csv, index=False)
     
-    # --- VISUALISIERUNG ---
+    # --- PLOT ---
     plt.figure(figsize=(14, 8))
     sns.set_context("talk")
     
-    # Plot 1: Pruning Progress (nur Float Modelle)
+    # Plot 1: Pruning Progress (float models only)
     prune_plot_data = df[(df['Type'] == "Pruned") & (df['Is_Quantized'] == False)].sort_values('Pruning_Pct')
     if not prune_plot_data.empty:
         plt.plot(prune_plot_data['Pruning_Pct'], prune_plot_data['AP_Person'], 

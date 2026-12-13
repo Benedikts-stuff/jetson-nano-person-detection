@@ -3,7 +3,6 @@ import inspect
 import torch
 import os
 
-# Deine spezifischen Imports
 from Networks.tinyyolov2_default import TinyYoloV2
 from Networks.tinyyolov2_fused_weights import TinyYoloV2Fused
 from Networks.tinyyolov2_pruned_person_only import TinyYoloV2FusedDynamic
@@ -17,7 +16,7 @@ def run_simple_onnx_export(checkpoint_folder="./StateDicts/", output_folder="./S
     device = torch.device("cpu")
     os.makedirs(output_folder, exist_ok=True)
 
-    # Wir nehmen alle .pt Dateien (außer die int8, da die eh nicht direkt gehen)
+    # all .pt checkpoints except the INT8 ones, which the ONNX exporter cannot convert
     checkpoints = [f for f in os.listdir(checkpoint_folder) 
                    if f.endswith('.pt') and "int8" not in f.lower()]
 
@@ -30,7 +29,6 @@ def run_simple_onnx_export(checkpoint_folder="./StateDicts/", output_folder="./S
             checkpoint = torch.load(path, map_location=device, weights_only=False)
             sd = state_dict_of(checkpoint)
             
-            # Modell-Logik wie gehabt
             if "voc_pretrained" in ckpt:
                 model = TinyYoloV2(num_classes=20)
             elif "voc_fused.pt" == ckpt:
@@ -55,10 +53,10 @@ def run_simple_onnx_export(checkpoint_folder="./StateDicts/", output_folder="./S
                 output_names=['output'],
                 **LEGACY_EXPORTER,
             )
-            print(f"✅ Erstellt: {onnx_path}")
+            print(f"Created: {onnx_path}")
 
         except Exception as e:
-            print(f"❌ Fehler bei {ckpt}: {e}")
+            print(f"Export failed for {ckpt}: {e}")
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description="Export every FP32 checkpoint to ONNX (opset 11).")

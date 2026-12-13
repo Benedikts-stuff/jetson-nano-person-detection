@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="t d">
+  <title id="t">Jetson Nano Person Detection</title>
+  <desc id="d">Fine-tuning, pruning and INT8 for TinyYOLOv2</desc>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="0.35">
+      <stop offset="0.45" stop-color="#EA580C" stop-opacity="0"/>
+      <stop offset="1" stop-color="#EA580C" stop-opacity="0.10"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="1278" height="318" rx="24" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="2"/>
+  <rect x="1" y="1" width="1278" height="318" rx="24" fill="url(#g)"/>
+  <rect x="72" y="39.0" width="8" height="226.0" rx="4" fill="#EA580C"/>
+  <text x="104" y="91.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="60" font-weight="700" letter-spacing="-1" fill="#111827">Jetson Nano</text>
+  <text x="104" y="155.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="60" font-weight="700" letter-spacing="-1" fill="#111827">Person Detection</text>
+  <text x="104" y="205.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="30" font-weight="400" fill="#4B5563">Fine-tuning, pruning and INT8 for TinyYOLOv2</text>
+  <rect x="104.0" y="229.0" width="110.5" height="36" rx="18" fill="#EA580C" fill-opacity="0.12"/>
+  <text x="159.2" y="253.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="19" font-weight="500" fill="#B04209" text-anchor="middle">PyTorch</text>
+  <rect x="224.5" y="229.0" width="169.4" height="36" rx="18" fill="#EA580C" fill-opacity="0.12"/>
+  <text x="309.1" y="253.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="19" font-weight="500" fill="#B04209" text-anchor="middle">ONNX Runtime</text>
+  <rect x="403.8" y="229.0" width="110.5" height="36" rx="18" fill="#EA580C" fill-opacity="0.12"/>
+  <text x="459.0" y="253.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="19" font-weight="500" fill="#B04209" text-anchor="middle">Pruning</text>
+  <rect x="524.3" y="229.0" width="75.1" height="36" rx="18" fill="#EA580C" fill-opacity="0.12"/>
+  <text x="561.8" y="253.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="19" font-weight="500" fill="#B04209" text-anchor="middle">INT8</text>
+  <rect x="609.4" y="229.0" width="157.6" height="36" rx="18" fill="#EA580C" fill-opacity="0.12"/>
+  <text x="688.2" y="253.8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="19" font-weight="500" fill="#B04209" text-anchor="middle">Jetson Nano</text>
+  <g>
+    <circle cx="900" cy="80" r="2.6" fill="#D1D5DB"/>
+    <circle cx="940" cy="80" r="2.6" fill="#D1D5DB"/>
+    <circle cx="980" cy="80" r="2.6" fill="#D1D5DB"/>
+    <circle cx="1020" cy="80" r="2.6" fill="#D1D5DB"/>
+    <circle cx="1060" cy="80" r="2.6" fill="#D1D5DB"/>
+    <circle cx="1100" cy="80" r="2.6" fill="#D1D5DB"/>
+    <circle cx="1140" cy="80" r="2.6" fill="#D1D5DB"/>
+    <circle cx="1180" cy="80" r="2.6" fill="#D1D5DB"/>
+    <circle cx="1220" cy="80" r="2.6" fill="#D1D5DB"/>
+    <circle cx="900" cy="120" r="2.6" fill="#D1D5DB"/>
+    <circle cx="940" cy="120" r="2.6" fill="#D1D5DB"/>
+    <circle cx="980" cy="120" r="2.6" fill="#D1D5DB"/>
+    <circle cx="1020" cy="120" r="2.6" fill="#D1D5DB"/>
+    <circle cx="1060" cy="120" r="2.6" fill="#D1D5DB"/>
+    <circle cx="1100" cy="120" r="2.6" fill="#D1D5DB"/>
+    <circle cx="1140" cy="120" r="2.6" fill="#D1D5DB"/>
+    <circle cx="1180" cy="120" r="2.6" fill="#D1D5DB"/>
+    <circle cx="1220" cy="120" r="2.6" fill="#D1D5DB"/>
+    <circle cx="900" cy="160" r="2.6" fill="#D1D5DB"/>
+    <circle cx="940" cy="160" r="2.6" fill="#D1D5DB"/>
+    <circle cx="980" cy="160" r="2.6" fill="#D1D5DB"/>
+    <circle cx="1020" cy="160" r="2.6" fill="#D1D5DB"/>
+    <circle cx="1060" cy="160" r="2.6" fill="#D1D5DB"/>
+    <circle cx="1100" cy="160" r="2.6" fill="#D1D5DB"/>
+    <circle cx="1140" cy="160" r="2.6" fill="#D1D5DB"/>
+    <circle cx="1180" cy="160" r="2.6" fill="#D1D5DB"/>
+    <circle cx="1220" cy="160" r="2.6" fill="#D1D5DB"/>
+    <circle cx="900" cy="200" r="2.6" fill="#D1D5DB"/>
+    <circle cx="940" cy="200" r="2.6" fill="#D1D5DB"/>
+    <circle cx="980" cy="200" r="2.6" fill="#D1D5DB"/>
+    <circle cx="1020" cy="200" r="2.6" fill="#D1D5DB"/>
+    <circle cx="1060" cy="200" r="2.6" fill="#D1D5DB"/>
+    <circle cx="1100" cy="200" r="2.6" fill="#D1D5DB"/>
+    <circle cx="1140" cy="200" r="2.6" fill="#D1D5DB"/>
+    <circle cx="1180" cy="200" r="2.6" fill="#D1D5DB"/>
+    <circle cx="1220" cy="200" r="2.6" fill="#D1D5DB"/>
+    <circle cx="900" cy="240" r="2.6" fill="#D1D5DB"/>
+    <circle cx="940" cy="240" r="2.6" fill="#D1D5DB"/>
+    <circle cx="980" cy="240" r="2.6" fill="#D1D5DB"/>
+    <circle cx="1020" cy="240" r="2.6" fill="#D1D5DB"/>
+    <circle cx="1060" cy="240" r="2.6" fill="#D1D5DB"/>
+    <circle cx="1100" cy="240" r="2.6" fill="#D1D5DB"/>
+    <circle cx="1140" cy="240" r="2.6" fill="#D1D5DB"/>
+    <circle cx="1180" cy="240" r="2.6" fill="#D1D5DB"/>
+    <circle cx="1220" cy="240" r="2.6" fill="#D1D5DB"/>
+    <path d="M900 200 L900 240 L1060 200 L1140 160 L1220 160 L1220 240" fill="none" stroke="#EA580C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+    <circle cx="900" cy="200" r="9" fill="#EA580C" stroke="#FFFFFF" stroke-width="3"/>
+    <circle cx="900" cy="240" r="6.5" fill="#EA580C" stroke="#FFFFFF" stroke-width="3"/>
+    <circle cx="1060" cy="200" r="6.5" fill="#EA580C" stroke="#FFFFFF" stroke-width="3"/>
+    <circle cx="1140" cy="160" r="6.5" fill="#EA580C" stroke="#FFFFFF" stroke-width="3"/>
+    <circle cx="1220" cy="160" r="6.5" fill="#EA580C" stroke="#FFFFFF" stroke-width="3"/>
+    <circle cx="1220" cy="240" r="9" fill="#EA580C" stroke="#FFFFFF" stroke-width="3"/>
+  </g>
+</svg>

@@ -105,6 +105,7 @@ What the numbers say:
 
 - **The person-only head is not more accurate than the 20-class model.** In the one evaluation that scores both the same way (`Logs/final_evaluation_report.csv`) the 20-class model reaches 0.606 and the fine-tune 0.555. The one-class head matters as the starting point for pruning: a smaller output layer and only person predictions.
 - **Fusion and the one-class head do not make the model faster** (94.90 vs 94.35 ms on the GPU). The speed-up comes from pruning and from ONNX Runtime.
+- **TensorRT went further, but that script is lost.** For the final lab presentation the 40 %-pruned ONNX model also ran as a TensorRT FP16 engine on the Nano at 12.06 ms per image (≈83 FPS). The script for that run was not kept, so this number cannot be reproduced from this repository.
 - **INT8 only pays off in size.** On the Nano's ARM CPU (qnnpack) the INT8 model is slower than the FP32 model with the same pruning (247.79 vs 221.64 ms) and loses AP (0.423 → 0.375). On the x86 training PC (fbgemm) it was 1.16× faster (7.60 → 6.55 ms, `final_optimization_sweep_results.csv`). The GPU path stays FP32.
 - **Accuracy drops steadily with pruning:** 0.573 unpruned, 0.48 at 10–20 %, 0.42 at 40 %, 0.26 at 70 %. At 80 % the model finds nothing; its AP of 0.0909 is 1/11, the floor of the 11-point metric when there are no detections.
 - `Logs/final_evaluation_report.csv` evaluates every checkpoint without the ImageNet normalisation the fine-tuned models were trained with, so it most likely understates their AP (0.372 instead of 0.423 for the 40 % model).
